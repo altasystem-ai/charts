@@ -6,7 +6,7 @@
 # the repository variable CHARTS_MODERATORS (logins, comma separated) completes the list.
 
 *                         @altasystem-ai/maintainers
-/publishers/              @altasystem-ai/maintainers
+/publishers/              @altais @DarkhanRhl @altasystem-ai/maintainers
 /moderation.json          @altasystem-ai/maintainers
 /repo.json                @altasystem-ai/maintainers
 /CODEOWNERS               @altasystem-ai/maintainers
