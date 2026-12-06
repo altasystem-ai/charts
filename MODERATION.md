@@ -95,8 +95,9 @@ A withdrawal for harmful content stays in place while the appeal is read.
 ## The index key
 
 The index is signed on the main branch with an Ed25519 key kept in the `index-signing` environment, usable from
-`main` only. Its public half is the file `index-key.pub` at the root of this repository (32 bytes in base64, as
-`node tools/sign-index.mjs --print-public --key-file <private key>` prints it), for `alta repo add --key`.
+`main` only, by `alta repo sign` (the signature format is alta.attestation/0.1). Its public half is the file
+`index-key.pub` at the root of this repository (the raw 32 bytes in base64), for `alta repo add --key`; the CLI
+pins it for the default repository `alta`. Key id: `ed25519:42c1dda7b7a8c181`.
 
 - Rotation: a new key is created by the repository's owner, its public half published next to the old one for 30
   days, then the old one is removed from the environment.
