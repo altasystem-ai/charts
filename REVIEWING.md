@@ -11,7 +11,7 @@ pull request (fork, no secret)                     main branch (index-signing en
   1. check-pr        what may change, by whom        1. checkout-sources   every pointer at its commit
   2. alta lint --strict  every changed chart         2. audit-text --moderation   statuses for undecided versions
   3. alta repo index  digests, on a staged copy      3. alta repo index    index.json and the archives
-  4. audit-text      file types, text heuristics     4. sign-index         index.json.sig (DSSE, Ed25519)
+  4. audit-text      file types, text heuristics     4. alta repo sign     index.json.sig (DSSE, Ed25519)
   5. locality test   (off until the fakes image)     5. Cloudflare Pages   serves index.json, .sig, archives/
          |
    a moderator reads, approves, merges ─────────────────────▶ a moderator records decisions in moderation.json
