@@ -36,8 +36,8 @@ Every tool is in `tools/` and runs with Node alone (no dependency): read them be
 4. **For a pointer**, open the publisher's repository at the commit: is it theirs, is it the same chart?
 5. **Approve and merge** (squash). Nobody reviews a chart they published or have an interest in.
 6. **First merge of a chart**: add its line to `CODEOWNERS` in a pull request of your own:
-   `/charts/<id>/ @<publisher login> @altasystem-ai/charts-moderators` or
-   `/sources/<id>.json @<publisher login> @altasystem-ai/charts-moderators`.
+   `/charts/<id>/ @<publisher login> @altasystem-ai/maintainers` or
+   `/sources/<id>.json @<publisher login> @altasystem-ai/maintainers`.
 7. **Record your decision** in `moderation.json` when the automated status is not what the index should say
    (always when it was `review`, which the index shows as `pending` until you decide):
 
