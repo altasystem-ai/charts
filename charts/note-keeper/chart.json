@@ -1,20 +1,24 @@
 {
   "schema": "alta.chart/0.1",
   "id": "note-keeper",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "kind": "agent",
   "title": {
     "en": "Note keeper",
     "fr": "Gardien de notes"
   },
   "summary": {
-    "en": "An agent that keeps short notes of what you ask it to remember.",
-    "fr": "Un agent qui garde de courtes notes de ce que tu lui demandes de retenir."
+    "en": "An agent that keeps short notes of what its owner asks it to remember.",
+    "fr": "Un agent qui garde de courtes notes de ce que son propriétaire lui demande de retenir."
   },
   "author": "Example publisher",
   "license": "MIT",
   "price": "free",
   "origin": "community",
+  "changes": {
+    "en": "The summary addresses nobody (lint rule chart.texts-address).",
+    "fr": "Le résumé ne s'adresse plus à personne (règle de lint chart.texts-address)."
+  },
   "privacy": "shareable",
   "locality": "local-first",
   "source": {
