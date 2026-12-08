@@ -55,7 +55,7 @@ Audit statuses: `pass`, `warn` and `review` can be installed (`warn` and `review
 | `repo.json` | this repository's block of the index | moderators |
 | `CODEOWNERS` | who reviews what; one line per chart ties it to its publisher | moderators |
 | `tools/` | the checks the pull requests and the index run | moderators |
-| `index.json`, `index.json.sig`, `archives/` | built and signed on the main branch by CI, served by Cloudflare Pages (project `alta-charts`, https://registry.altasystem.ai); never in a pull request | CI only |
+| `index.json`, `index.json.sig`, `archives/` | built and signed on the main branch by CI, published on Cloudflare Pages (project `alta-charts`) and served at https://registry.altasystem.ai by the Worker `alta-charts-site`, which relays them (index cached five minutes); never in a pull request | CI only |
 
 The format is `alta.index/0.1`, described in Alta's standards (`docs/standards/alta-index-0.1.md` in Alta's
 repository).
