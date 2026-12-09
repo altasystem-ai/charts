@@ -1,6 +1,6 @@
 # Alta community charts
 
-This repository lists charts that people outside Alta publish: agents, skills, quest packs and the like, each one a
+This repository lists charts that people outside Alta publish: agents, skills, content packs and the like, each one a
 folder of data that Alta OS installs only after its owner says yes. It does not hold code that is run: a chart names
 what it needs from closed lists that Alta's own code defines, and the owner's machine checks it again before
 anything happens.
