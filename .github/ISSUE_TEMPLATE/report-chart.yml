@@ -13,7 +13,7 @@ body:
     id: chart
     attributes:
       label: Chart id
-      description: As alta search or the game shows it.
+      description: As alta search or an app shows it.
       placeholder: evening-walk
     validations:
       required: true
