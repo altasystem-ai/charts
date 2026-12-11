@@ -1,0 +1,64 @@
+# Builds the Alta documentation from the public repository altasystem-ai/alta (main) and publishes it to Cloudflare
+# Pages (project "alta-docs", https://docs.altasystem.ai). It lives here because this repository already holds the
+# Cloudflare token (environment "index-signing"). Two jobs: the build runs alta's code with no secret at all; only the
+# publish job, which runs nothing but wrangler on the built files, enters the environment. Runs on demand and once a day.
+name: docs
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 5 * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: docs
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: build the docs from altasystem-ai/alta
+    if: ${{ github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: altasystem-ai/alta
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "26"
+          package-manager-cache: false
+      - run: npm ci --ignore-scripts
+      - name: Build (fails on a dead link or a stale generated page)
+        run: npm run docs:build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: docs-site
+          path: docs-site/.vitepress/dist
+          retention-days: 1
+
+  publish:
+    name: publish to Cloudflare Pages (alta-docs)
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: index-signing
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: docs-site
+          path: dist
+      - name: Publish to Cloudflare Pages (project alta-docs, https://docs.altasystem.ai)
+        uses: cloudflare/wrangler-action@953926a2e2182532811c01a25e53647d93bf07c0 # v4.1.3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy dist --project-name alta-docs --branch main
