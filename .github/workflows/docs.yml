@@ -1,0 +1,68 @@
+# Builds the documentation of altasystem-ai/alta (a public repository, read at its main branch) and publishes it on
+# Cloudflare Pages (project "alta-docs", https://docs.altasystem.ai). It lives here because the Cloudflare secrets
+# are kept here, in the environment "index-signing" (main branch only); the docs workflow of altasystem-ai/alta has
+# none. Started by hand, and every 30 minutes: it publishes only when alta's main moved since the last deploy (the
+# deployed site carries the commit it was built from, in /_commit.txt). Nothing of this repository is run: only the
+# code of alta's main branch, which its own CI already checked.
+name: docs
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "*/30 * * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: docs
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: build and publish the docs of alta
+    if: ${{ github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: index-signing
+    permissions:
+      contents: read
+    steps:
+      - name: The commit of alta's main, and the one deployed
+        id: commits
+        run: |
+          head=$(git ls-remote https://github.com/altasystem-ai/alta refs/heads/main | cut -f1)
+          test -n "$head" || { echo "alta's main is not readable"; exit 1; }
+          live=$(curl -fsSL --proto '=https' --max-time 20 https://docs.altasystem.ai/_commit.txt 2>/dev/null | tr -d '[:space:]' || true)
+          echo "head=$head" >> "$GITHUB_OUTPUT"
+          if [ "$head" = "$live" ] && [ "$GITHUB_EVENT_NAME" = "schedule" ]; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"; echo "already deployed: $head"
+          else
+            echo "skip=false" >> "$GITHUB_OUTPUT"; echo "deploying $head (live: ${live:-none})"
+          fi
+      - if: steps.commits.outputs.skip != 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: altasystem-ai/alta
+          ref: ${{ steps.commits.outputs.head }}
+          persist-credentials: false
+      - if: steps.commits.outputs.skip != 'true'
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "26"
+          # This job publishes: no package cache, which another workflow's run could have written (cache poisoning).
+          package-manager-cache: false
+      - if: steps.commits.outputs.skip != 'true'
+        run: npm ci --ignore-scripts
+      - name: Build (fails on a dead link or a stale generated page)
+        if: steps.commits.outputs.skip != 'true'
+        run: |
+          npm run docs:build
+          printf '%s\n' "${{ steps.commits.outputs.head }}" > docs-site/.vitepress/dist/_commit.txt
+      - name: Publish to Cloudflare Pages (project alta-docs, https://docs.altasystem.ai)
+        if: steps.commits.outputs.skip != 'true'
+        uses: cloudflare/wrangler-action@953926a2e2182532811c01a25e53647d93bf07c0 # v4.1.3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy docs-site/.vitepress/dist --project-name alta-docs --branch main
