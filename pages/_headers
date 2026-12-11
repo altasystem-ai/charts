@@ -1,0 +1,10 @@
+# Cloudflare Pages headers of registry.altasystem.ai: a new index is seen within five minutes, and any page may
+# read the index and the archives.
+/index.json
+  Cache-Control: public, max-age=300
+  Access-Control-Allow-Origin: *
+/index.json.sig
+  Cache-Control: public, max-age=300
+  Access-Control-Allow-Origin: *
+/archives/*
+  Access-Control-Allow-Origin: *
