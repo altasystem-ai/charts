@@ -1,5 +1,6 @@
 # Builds, signs and serves the index (alta.index/0.1) from the main branch, on Cloudflare Pages (project
-# "alta-charts", https://registry.altasystem.ai). The only workflow with secrets: the signing key and the two Cloudflare
+# "alta-charts", which holds the domain https://registry.altasystem.ai; its page and headers are in pages/).
+# The only workflow with secrets: the signing key and the two Cloudflare
 # secrets, kept in the environment "index-signing", which only the main branch may use. No pull request starts
 # it. It stays off until a moderator sets the repository variable CHARTS_INDEX_ENABLED to true.
 name: index
@@ -67,6 +68,8 @@ jobs:
           trap 'rm -f "$key"' EXIT
           printf '%s\n' "$SIGNING_KEY" > "$key"
           "$RUNNER_TEMP/alta/node_modules/.bin/alta" repo sign site/index.json --key "$key"
+      - name: The page and the headers of the site
+        run: cp pages/index.html pages/_headers site/
       - name: Publish to Cloudflare Pages (project alta-charts, https://registry.altasystem.ai)
         uses: cloudflare/wrangler-action@953926a2e2182532811c01a25e53647d93bf07c0 # v4.1.3
         with:
